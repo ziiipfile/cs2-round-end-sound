@@ -1,0 +1,22 @@
+{
+  "menu.title": "Round End Sound",
+  "menu.music": "Музыка в конце раунда",
+  "menu.volume": "Громкость",
+  "menu.on": "ВКЛ",
+  "menu.off": "ВЫКЛ",
+  "menu.confirm": "Подтвердить",
+  "menu.hint": "W/S — выбор &nbsp; A/D — изменить &nbsp; E — подтвердить &nbsp; R — выход",
+  "menu.saved": "Настройки сохранены",
+  "menu.saved.details": "Музыка: {0} &nbsp; Громкость: {1}",
+  "menu.cancelled": "Изменения не сохранены",
+  "chat.announce": "Музыка в конце раунда: напишите {0} — вкл/выкл и громкость.",
+  "test.empty": "Список треков пуст.",
+  "test.notfound": "Трек {0} не найден.",
+  "test.playing": "Играет только вам: {0}, громкость {1}.",
+  "admin.noaccess": "Нет доступа.",
+  "next.usage": "Укажите номер или имя трека (cancel — отменить заказ). Сейчас заказан: {0}",
+  "next.none": "нет",
+  "next.cancelled": "Заказ отменён.",
+  "next.notfound": "Трек {0} не найден в списке.",
+  "next.ordered": "На ближайший конец раунда: {0}"
+}

@@ -1,0 +1,60 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->
+{
+	// Example for content/csgo_addons/example_addon/soundevents/soundevents_addon.vsndevts
+	// Event "sound1" plays sounds/music/1.mp3 (compiled to sounds/music/1.vsnd_c).
+	// tools/build_addon_events.ps1 writes events exactly like this for every file.
+	"sound1" =
+	{
+		type = "csgo_mega"
+		volume = 1.0
+		pitch = 1.0
+		mixgroup = "UI"
+		use_world_position = false
+		use_distance_volume_mapping_curve = true
+		distance_volume_mapping_curve =
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+			[ 100000.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+		]
+		use_distance_unfiltered_stereo_mapping_curve = true
+		distance_unfiltered_stereo_mapping_curve =
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+			[ 100000.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+		]
+		distance_effect_mix = 0.0
+		occlusion_frequency_scale = 0.0
+		reverb_wet = 0.0
+		reverb_source_wet = 0.0
+		ducking_bypass = 1.0
+		vsnd_pause_with_game = false
+		vsnd_files_track_01 = "sounds/music/1.vsnd"
+	}
+	"music.final" =
+	{
+		type = "csgo_mega"
+		volume = 1.0
+		pitch = 1.0
+		mixgroup = "UI"
+		use_world_position = false
+		use_distance_volume_mapping_curve = true
+		distance_volume_mapping_curve =
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+			[ 100000.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+		]
+		use_distance_unfiltered_stereo_mapping_curve = true
+		distance_unfiltered_stereo_mapping_curve =
+		[
+			[ 0.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+			[ 100000.0, 1.0, 0.0, 0.0, 2.0, 3.0, ],
+		]
+		distance_effect_mix = 0.0
+		occlusion_frequency_scale = 0.0
+		reverb_wet = 0.0
+		reverb_source_wet = 0.0
+		ducking_bypass = 1.0
+		vsnd_pause_with_game = false
+		vsnd_files_track_01 = "sounds/music/final.vsnd"
+	}
+}

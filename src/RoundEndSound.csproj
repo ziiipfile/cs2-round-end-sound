@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>RoundEndSound</AssemblyName>
+    <RootNamespace>RoundEndSound</RootNamespace>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Authors>ziiipfile</Authors>
+    <Copyright>Copyright (C) 2026 ziiipfile</Copyright>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <!-- Keep local folder names out of the built DLL. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Version the plugin is built and tested with (.NET 10 builds of CounterStrikeSharp).
+         CounterStrikeSharp itself is provided by the server at runtime. -->
+    <PackageReference Include="CounterStrikeSharp.API" Version="1.0.381">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Translations: lang/<language>.json next to the DLL. -->
+    <None Update="lang\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+{
+  "Enable": true,
+  "Volume": 1,
+  "DefaultEnabled": true,
+  "DefaultLevel": 10,
+  "Random": true,
+  "History": 80,
+  "CommonSounds": false,
+  "MapEndSound": true,
+  "StopPrevious": true,
+  "StopOnRoundStart": false,
+  "AnnounceConnect": true,
+  "AnnounceDelay": 20,
+  "ChatCommands": [
+    "res"
+  ],
+  "MenuTimeout": 30,
+  "SoundsList": "res_list.cfg",
+  "VolumeParam": "volume",
+  "AdminFlag": "@css/root",
+  "AdminSteamIds": [
+    "76561198000000000"
+  ],
+  "Debug": false,
+  "ConfigVersion": 1
+}

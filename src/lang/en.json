@@ -1,0 +1,22 @@
+{
+  "menu.title": "Round End Sound",
+  "menu.music": "Round-end music",
+  "menu.volume": "Volume",
+  "menu.on": "ON",
+  "menu.off": "OFF",
+  "menu.confirm": "Confirm",
+  "menu.hint": "W/S - select &nbsp; A/D - change &nbsp; E - confirm &nbsp; R - exit",
+  "menu.saved": "Settings saved",
+  "menu.saved.details": "Music: {0} &nbsp; Volume: {1}",
+  "menu.cancelled": "Changes not saved",
+  "chat.announce": "Round-end music: type {0} to turn it on/off and set the volume.",
+  "test.empty": "The track list is empty.",
+  "test.notfound": "Track {0} not found.",
+  "test.playing": "Playing only for you: {0}, volume {1}.",
+  "admin.noaccess": "No access.",
+  "next.usage": "Give a track number or name (cancel - remove the order). Ordered now: {0}",
+  "next.none": "none",
+  "next.cancelled": "Order cancelled.",
+  "next.notfound": "Track {0} is not in the list.",
+  "next.ordered": "Next round end: {0}"
+}

@@ -1,0 +1,64 @@
+name: Build Release
+
+# A new release is built when the version in src/Version.cs changes on main
+# (or by hand: Actions -> Build Release -> Run workflow).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/Version.cs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PLUGIN_NAME: RoundEndSound
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version from src/Version.cs
+        run: |
+          version=$(grep -oP '(?<=ModuleVersion => ")[^"]*' src/Version.cs)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Skip if this version is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ env.VERSION }}" > /dev/null 2>&1; then
+            echo "NEW_VERSION=false" >> "$GITHUB_ENV"
+          else
+            echo "NEW_VERSION=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install .NET
+        if: env.NEW_VERSION == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        if: env.NEW_VERSION == 'true'
+        run: dotnet publish src/RoundEndSound.csproj -c Release -o "out/${{ env.PLUGIN_NAME }}"
+
+      - name: Pack
+        if: env.NEW_VERSION == 'true'
+        run: |
+          cp examples/res_list.cfg "out/${{ env.PLUGIN_NAME }}/res_list.example.cfg"
+          cd out && zip -r "../${{ env.PLUGIN_NAME }}-${{ env.VERSION }}.zip" "${{ env.PLUGIN_NAME }}"
+
+      - name: Create release
+        if: env.NEW_VERSION == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: ${{ env.PLUGIN_NAME }} ${{ env.VERSION }}
+          files: ${{ env.PLUGIN_NAME }}-${{ env.VERSION }}.zip
+          generate_release_notes: true

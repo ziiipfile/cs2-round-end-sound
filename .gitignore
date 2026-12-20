@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+out/
+*.zip
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Server-side data that must never be published
+res_cookies.txt
+data/
+RoundEndSound.json
+!examples/RoundEndSound.json
