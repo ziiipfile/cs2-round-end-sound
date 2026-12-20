@@ -90,6 +90,7 @@ public sealed partial class RoundEndSoundPlugin : BasePlugin, IPluginConfig<ResC
         public PlayerButtons PrevButtons;
         public float MenuLastInput;
         public bool Frozen;
+        public float LastTest; // Server.CurrentTime of the last test sound (anti-spam)
     }
 
     private const int MaxSlots = 64;
@@ -354,6 +355,8 @@ public sealed partial class RoundEndSoundPlugin : BasePlugin, IPluginConfig<ResC
         {
             // A file path (sounds/x/1.vsnd) is played by the client's "play" command, like
             // WelcomeSoundCS2 does. No sound event is needed, but the volume can't be set per player.
+            if (!Playlists.IsValidSoundName(track))
+                return; // never send anything that could chain another client command
             p.ExecuteClientCommand($"play {track}");
             st.PlayingGuid = 0;
         }
@@ -590,8 +593,13 @@ public sealed partial class RoundEndSoundPlugin : BasePlugin, IPluginConfig<ResC
             StopFor(player!, st);
             return;
         }
+        if (Server.CurrentTime - st.LastTest < TestCooldownSeconds && st.LastTest > 0f)
+            return;
+        st.LastTest = Server.CurrentTime;
         TestFor(player!, st, arg.Length == 0 ? null : arg);
     }
+
+    private const float TestCooldownSeconds = 2f;
 
     // ------------------------------------------------------------------ settings menu
     // W/S - row, A/D - value (wraps around), E - confirm (on the "Confirm" row; on a value row
@@ -775,7 +783,8 @@ public sealed partial class RoundEndSoundPlugin : BasePlugin, IPluginConfig<ResC
     private static void KeepFrozen(CCSPlayerController p, PlayerState st)
     {
         var pawn = AlivePawn(p);
-        if (pawn != null && pawn.MoveType == MoveType_t.MOVETYPE_WALK)
+        // Only on the ground (FL_ONGROUND): freezing in the air would let a player hang there.
+        if (pawn != null && pawn.MoveType == MoveType_t.MOVETYPE_WALK && (pawn.Flags & 1u) != 0)
         {
             SetMoveType(pawn, MoveType_t.MOVETYPE_OBSOLETE);
             st.Frozen = true;
@@ -802,9 +811,14 @@ public sealed partial class RoundEndSoundPlugin : BasePlugin, IPluginConfig<ResC
             return true;
         if (!player.IsValid)
             return false;
-        string id = player.SteamID.ToString();
-        if (Config.AdminSteamIds.Any(s => s.Trim() == id))
-            return true;
+        // Only a SteamID confirmed by Steam counts: the plain SteamID is what the client claims.
+        var authorized = player.AuthorizedSteamID;
+        if (authorized != null)
+        {
+            string id = authorized.SteamId64.ToString();
+            if (Config.AdminSteamIds.Any(s => s.Trim() == id))
+                return true;
+        }
         foreach (var flag in Config.AdminFlag.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             if (AdminManager.PlayerHasPermissions(player, flag))
                 return true;
@@ -871,8 +885,9 @@ public sealed partial class RoundEndSoundPlugin : BasePlugin, IPluginConfig<ResC
         else
         {
             string req = info.GetArg(1);
-            // A name that is not in the list is played as is: handy for testing other sound events.
-            track = ResolveTrack(req) ?? (req.All(char.IsDigit) ? null : req);
+            // A name that is not in the list is played as is (handy for testing other sound
+            // events), but only if it is a safe name.
+            track = ResolveTrack(req) ?? (req.All(char.IsDigit) || !Playlists.IsValidSoundName(req) ? null : req);
         }
         if (track == null)
         {

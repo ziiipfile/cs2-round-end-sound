@@ -66,7 +66,7 @@ public sealed class Playlists
                     tag = "BOTH";
             }
 
-            if (sound.Length == 0 || sound.Length > 200 || sound.Any(c => c < 0x20 || c is '"' or ';' or '`' or '\\'))
+            if (!IsValidSoundName(sound))
                 throw new FormatException($"{path}:{number}: invalid sound name");
 
             bool t = tag is "T" or "RED" or "TEAM1" or "BOTH" or "ALL";
@@ -87,6 +87,14 @@ public sealed class Playlists
         p.Total = unique.Count;
         return p;
     }
+
+    /// <summary>
+    /// A name that is safe to pass to the game: no control characters and nothing the console
+    /// would treat as a command separator or quote (file paths are played via the client's
+    /// "play" command, so "x; other_command" must never get through).
+    /// </summary>
+    public static bool IsValidSoundName(string s) =>
+        s.Length is > 0 and <= 200 && !s.Any(c => c < 0x20 || c == 0x7F || c is '"' or ';' or '`' or '\\' or '\'');
 
     public static bool LooksLikeFilePath(string s)
     {

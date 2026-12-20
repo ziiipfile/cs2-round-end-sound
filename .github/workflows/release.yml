@@ -2,6 +2,7 @@ name: Build Release
 
 # A new release is built when the version in src/Version.cs changes on main
 # (or by hand: Actions -> Build Release -> Run workflow).
+# Only pushes to this repository trigger it; pull requests from forks never get the write token.
 on:
   push:
     branches:
@@ -20,19 +21,27 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      # Actions are pinned to full commit SHAs (tag in the comment), so a moved tag can't change what runs.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Read version from src/Version.cs
         run: |
           version=$(grep -oP '(?<=ModuleVersion => ")[^"]*' src/Version.cs)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected version string: '$version'" >&2
+            exit 1
+          fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Skip if this version is already released
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view "${{ env.VERSION }}" > /dev/null 2>&1; then
+          if gh release view "$VERSION" > /dev/null 2>&1; then
             echo "NEW_VERSION=false" >> "$GITHUB_ENV"
           else
             echo "NEW_VERSION=true" >> "$GITHUB_ENV"
@@ -40,25 +49,28 @@ jobs:
 
       - name: Install .NET
         if: env.NEW_VERSION == 'true'
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
 
       - name: Build
         if: env.NEW_VERSION == 'true'
-        run: dotnet publish src/RoundEndSound.csproj -c Release -o "out/${{ env.PLUGIN_NAME }}"
+        run: dotnet publish src/RoundEndSound.csproj -c Release -o "out/$PLUGIN_NAME"
 
       - name: Pack
         if: env.NEW_VERSION == 'true'
         run: |
-          cp examples/res_list.cfg "out/${{ env.PLUGIN_NAME }}/res_list.example.cfg"
-          cd out && zip -r "../${{ env.PLUGIN_NAME }}-${{ env.VERSION }}.zip" "${{ env.PLUGIN_NAME }}"
+          cp examples/res_list.cfg "out/$PLUGIN_NAME/res_list.example.cfg"
+          cd out && zip -r "../$PLUGIN_NAME-$VERSION.zip" "$PLUGIN_NAME"
+          cd .. && sha256sum "$PLUGIN_NAME-$VERSION.zip" > "$PLUGIN_NAME-$VERSION.zip.sha256"
 
       - name: Create release
         if: env.NEW_VERSION == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ env.VERSION }}
           name: ${{ env.PLUGIN_NAME }} ${{ env.VERSION }}
-          files: ${{ env.PLUGIN_NAME }}-${{ env.VERSION }}.zip
+          files: |
+            ${{ env.PLUGIN_NAME }}-${{ env.VERSION }}.zip
+            ${{ env.PLUGIN_NAME }}-${{ env.VERSION }}.zip.sha256
           generate_release_notes: true

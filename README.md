@@ -37,6 +37,7 @@ Round-end music for CS2 servers running [CounterStrikeSharp](https://github.com/
 - [Troubleshooting](#troubleshooting)
 - [Building from source](#building-from-source)
 - [Technical details](#technical-details)
+- [Security](#security)
 - [License & authors](#license--authors)
 
 ## How it works
@@ -373,7 +374,7 @@ From the server console (or RCON) these always work. In a player's `~` console o
 
 ## Menu
 
-`!res` opens the menu in the middle of the screen. While it is open the player stands still, so the keys don't move the character.
+`!res` opens the menu in the middle of the screen. While it is open the player stands still, so the keys don't move the character. A player in the air is held only after landing, so the menu can't be used to hang in the air.
 
 ```
 Round End Sound
@@ -418,7 +419,7 @@ Admin commands (`!resnext`, and the `res_*` commands in a player's console) are 
      }
    }
    ```
-2. Or the player's SteamID64 is in `AdminSteamIds` in the plugin config:
+2. Or the player's SteamID64 is in `AdminSteamIds` in the plugin config (only once Steam has confirmed the player's ID, a few seconds after joining):
    ```json
    "AdminSteamIds": [ "76561198000000000" ]
    ```
@@ -513,7 +514,7 @@ dotnet build src/RoundEndSound.csproj -c Release
 
 Output: `src/bin/Release/net10.0/` (`RoundEndSound.dll` and the `lang` folder).
 
-**Releases** are built by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)): change the version in [`src/Version.cs`](src/Version.cs) and push to `main`. `RoundEndSound-<version>.zip` appears on the Releases page.
+**Releases** are built by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)): change the version in [`src/Version.cs`](src/Version.cs) and push to `main`. `RoundEndSound-<version>.zip` and its `.sha256` checksum appear on the Releases page.
 
 Repository layout:
 
@@ -538,6 +539,13 @@ examples/               example res_list.cfg, RoundEndSound.json and soundevents
 - Final volume: `Volume × level / 10`, at most 3.0.
 
 </details>
+
+## Security
+
+- The plugin makes **no network requests** and sends nothing anywhere. The only data it stores is `data/res_cookies.txt` on your server: `SteamID64 enabled volume` for players who saved settings.
+- Track names are checked before use: anything that could chain another console command (`;`, quotes, control characters) is rejected.
+- `AdminSteamIds` only matches SteamIDs confirmed by Steam, not the ID a client claims.
+- Every release has a `.sha256` checksum next to the zip; see [SECURITY.md](SECURITY.md) for how to check it and how to report a vulnerability privately.
 
 ## License & authors
 

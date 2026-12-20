@@ -6,5 +6,5 @@ namespace RoundEndSound;
 
 public sealed partial class RoundEndSoundPlugin
 {
-    public override string ModuleVersion => "2.2.0";
+    public override string ModuleVersion => "2.2.1";
 }
